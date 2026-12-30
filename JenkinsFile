@@ -33,9 +33,20 @@ pipeline {
     }
 
     // ---------------------------------------------
-    // STAGE 2: BUILD AND TEST
+    // STAGE 2: TEST
     // ---------------------------------------------
-    stage('Build and Test') {
+    stage('Test') {
+      steps {
+
+        // Run the Spring Boot unit tests with Maven.
+        sh './mvnw test'
+      }
+    }
+
+    // ---------------------------------------------
+    // STAGE 3: BUILD
+    // ---------------------------------------------
+    stage('Build') {
       steps {
 
         // Display files and directories in the current workspace.
@@ -43,13 +54,13 @@ pipeline {
 
         // Build the Spring Boot project and create the JAR file.
         // clean removes old build files.
-        // package compiles, tests and packages the application.
-        sh 'cd java-maven-sonar-argocd-helm-k8s/spring-boot-app && mvn clean package'
+        // package compiles, reruns tests and packages the application.
+        sh './mvnw clean package'
       }
     }
 
     // ---------------------------------------------
-    // STAGE 3: STATIC CODE ANALYSIS
+    // STAGE 4: STATIC CODE ANALYSIS
     // ---------------------------------------------
     stage('Static Code Analysis') {
 
@@ -74,7 +85,7 @@ pipeline {
     }
 
     // ---------------------------------------------
-    // STAGE 4: BUILD AND PUSH DOCKER IMAGE
+    // STAGE 5: BUILD AND PUSH DOCKER IMAGE
     // ---------------------------------------------
     stage('Build and Push Docker Image') {
 
@@ -107,7 +118,7 @@ pipeline {
     }
 
     // ---------------------------------------------
-    // STAGE 5: UPDATE DEPLOYMENT FILE
+    // STAGE 6: UPDATE DEPLOYMENT FILE
     // ---------------------------------------------
     stage('Update Deployment File') {
 

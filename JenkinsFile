@@ -5,7 +5,7 @@ pipeline {
   agent {
     docker {
       // Custom Docker image containing Maven and Docker tools.
-      image 'abhishekf5/maven-abhishek-docker-agent:v1'
+      image 'chamindu24/jenkins-maven-docker-agent:v1'
 
       // Run as root and mount the host Docker socket.
       // This allows the Jenkins agent container to communicate
@@ -79,7 +79,7 @@ pipeline {
 
           // Execute SonarQube analysis using the Maven plugin.
           // The authentication token is passed as an environment variable.
-          sh 'mvn sonar:sonar -Dsonar.login=$SONAR_AUTH_TOKEN -Dsonar.host.url=${SONAR_URL}'
+          sh './mvnw sonar:sonar -Dsonar.token=$SONAR_AUTH_TOKEN -Dsonar.host.url=${SONAR_URL}'
         }
       }
     }

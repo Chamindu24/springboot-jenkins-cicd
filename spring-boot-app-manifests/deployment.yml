@@ -37,8 +37,8 @@ spec:
         - name: spring-boot-app
 
           # Docker image used to create the application container
-          # Jenkins replaces replaceImageTag with the build number
-          image: chamindu24/ultimate-cicd:replaceImageTag
+          # Jenkins replaces 11 with the build number
+          image: chamindu24/ultimate-cicd:11
 
           # Ports exposed by the container
           ports:

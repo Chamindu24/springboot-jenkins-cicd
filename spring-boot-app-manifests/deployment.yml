@@ -38,7 +38,7 @@ spec:
 
           # Docker image used to create the application container
           # Jenkins replaces 11 with the build number
-          image: chamindu24/ultimate-cicd:11
+          image: chamindu24/ultimate-cicd:replaceImageTag
 
           # Ports exposed by the container
           ports:

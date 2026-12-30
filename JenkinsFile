@@ -20,16 +20,12 @@ pipeline {
     // STAGE 1: CHECKOUT
     // ---------------------------------------------
     stage('Checkout') {
-      steps {
+        steps {
+            git branch: 'main',
+                url: 'https://github.com/Chamindu24/springboot-jenkins-cicd'
 
-        // Print a simple message to verify this stage executes.
-        sh 'echo passed'
-
-        // Checkout the main branch from your GitHub repository.
-        // Currently commented because the repository can also
-        // be configured in the Jenkins job itself.
-        // git branch: 'main', url: 'https://github.com/Chamindu24/springboot-jenkins-cicd'
-      }
+            sh 'git status'
+        }
     }
 
     // ---------------------------------------------
@@ -140,6 +136,8 @@ pipeline {
 
           // Execute Git commands inside the Jenkins workspace.
           sh '''
+                # Verify Git repository
+                git status
 
                 # Configure Git author information
                 git config user.email "166353817+Chamindu24@users.noreply.github.com"

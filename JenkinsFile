@@ -1,0 +1,156 @@
+
+pipeline {
+
+  // Run the Jenkins pipeline inside a Docker agent container.
+  agent {
+    docker {
+      // Custom Docker image containing Maven and Docker tools.
+      image 'chamindu24/maven-chamindu-docker-agent:v1'
+
+      // Run as root and mount the host Docker socket.
+      // This allows the Jenkins agent container to communicate
+      // with the host machine's Docker daemon.
+      args '--user root -v /var/run/docker.sock:/var/run/docker.sock'
+    }
+  }
+
+  stages {
+
+    // ---------------------------------------------
+    // STAGE 1: CHECKOUT
+    // ---------------------------------------------
+    stage('Checkout') {
+      steps {
+
+        // Print a simple message to verify this stage executes.
+        sh 'echo passed'
+
+        // Checkout the main branch from your GitHub repository.
+        // Currently commented because the repository can also
+        // be configured in the Jenkins job itself.
+        // git branch: 'main', url: 'https://github.com/Chamindu24/springboot-jenkins-cicd'
+      }
+    }
+
+    // ---------------------------------------------
+    // STAGE 2: BUILD AND TEST
+    // ---------------------------------------------
+    stage('Build and Test') {
+      steps {
+
+        // Display files and directories in the current workspace.
+        sh 'ls -ltr'
+
+        // Build the Spring Boot project and create the JAR file.
+        // clean removes old build files.
+        // package compiles, tests and packages the application.
+        sh 'cd java-maven-sonar-argocd-helm-k8s/spring-boot-app && mvn clean package'
+      }
+    }
+
+    // ---------------------------------------------
+    // STAGE 3: STATIC CODE ANALYSIS
+    // ---------------------------------------------
+    stage('Static Code Analysis') {
+
+      environment {
+        // SonarQube server URL running on your EC2 instance.
+        SONAR_URL = "http://3.92.181.121:9000"
+      }
+
+      steps {
+
+        // Retrieve the SonarQube authentication token
+        // securely from Jenkins Credentials.
+        withCredentials([
+          string(credentialsId: 'sonarqube', variable: 'SONAR_AUTH_TOKEN')
+        ]) {
+
+          // Execute SonarQube analysis using the Maven plugin.
+          // The authentication token is passed as an environment variable.
+          sh 'cd springboot-jenkins-cicd && mvn sonar:sonar -Dsonar.login=$SONAR_AUTH_TOKEN -Dsonar.host.url=${SONAR_URL}'
+        }
+      }
+    }
+
+    // ---------------------------------------------
+    // STAGE 4: BUILD AND PUSH DOCKER IMAGE
+    // ---------------------------------------------
+    stage('Build and Push Docker Image') {
+
+      environment {
+
+        // Create a unique Docker image tag using the Jenkins build number.
+        // Example: chamindu24/ultimate-cicd:1
+        DOCKER_IMAGE = "chamindu24/ultimate-cicd:${BUILD_NUMBER}"
+
+        // Load Docker Hub credentials configured in Jenkins.
+        REGISTRY_CREDENTIALS = credentials('docker-cred')
+      }
+
+      steps {
+        script {
+
+          // Build the Docker image using the Dockerfile.
+          // The image receives the name and tag defined above.
+          sh 'cd springboot-jenkins-cicd && docker build -t ${DOCKER_IMAGE} .'
+
+          // Create a Jenkins Docker image object for the built image.
+          def dockerImage = docker.image("${DOCKER_IMAGE}")
+
+          // Authenticate with Docker Hub and push the image.
+          docker.withRegistry('https://index.docker.io/v1/', "docker-cred") {
+            dockerImage.push()
+          }
+        }
+      }
+    }
+
+    // ---------------------------------------------
+    // STAGE 5: UPDATE DEPLOYMENT FILE
+    // ---------------------------------------------
+    stage('Update Deployment File') {
+
+      environment {
+
+        // Your GitHub repository name.
+        GIT_REPO_NAME = "springboot-jenkins-cicd"
+
+        // Your GitHub username.
+        GIT_USER_NAME = "Chamindu24"
+      }
+
+      steps {
+
+        // Retrieve GitHub Personal Access Token from Jenkins Credentials.
+        withCredentials([
+          string(credentialsId: 'github', variable: 'GITHUB_TOKEN')
+        ]) {
+
+          // Execute Git commands inside the Jenkins workspace.
+          sh '''
+            // Configure Git author information for the commit.
+            git config user.email "166353817+Chamindu24@users.noreply.github.com"
+            git config user.name "Chamindu24"
+
+            // Get the current Jenkins build number.
+            BUILD_NUMBER=${BUILD_NUMBER}
+
+            // Replace the placeholder image tag in the Kubernetes
+            // deployment YAML with the current Jenkins build number.
+            sed -i "s/replaceImageTag/${BUILD_NUMBER}/g" springboot-jenkins-cicd/spring-boot-app-manifests/deployment.yml
+
+            // Stage the updated Kubernetes deployment file.
+            git add springboot-jenkins-cicd/spring-boot-app-manifests/deployment.yml
+
+            // Commit the deployment manifest update.
+            git commit -m "Update deployment image to version ${BUILD_NUMBER}"
+
+            // Push the updated deployment manifest to GitHub main branch.
+            git push https://${GITHUB_TOKEN}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME} HEAD:main
+          '''
+        }
+      }
+    }
+  }
+}

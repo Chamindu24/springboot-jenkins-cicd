@@ -140,25 +140,21 @@ pipeline {
 
           // Execute Git commands inside the Jenkins workspace.
           sh '''
-            // Configure Git author information for the commit.
-            git config user.email "166353817+Chamindu24@users.noreply.github.com"
-            git config user.name "Chamindu24"
 
-            // Get the current Jenkins build number.
-            BUILD_NUMBER=${BUILD_NUMBER}
+                # Configure Git author information
+                git config user.email "166353817+Chamindu24@users.noreply.github.com"
+                git config user.name "Chamindu24"
 
-            // Replace the placeholder image tag in the Kubernetes
-            // deployment YAML with the current Jenkins build number.
-            sed -i "s/replaceImageTag/${BUILD_NUMBER}/g" spring-boot-app-manifests/deployment.yml
+                # Update the Kubernetes deployment image tag
+                sed -i "s/replaceImageTag/${BUILD_NUMBER}/g" spring-boot-app-manifests/deployment.yml
 
-            // Stage the updated Kubernetes deployment file.
-            git add spring-boot-app-manifests/deployment.yml
+                # Commit the updated deployment file
+                git add spring-boot-app-manifests/deployment.yml
+                git commit -m "Update deployment image to version ${BUILD_NUMBER}"
 
-            // Commit the deployment manifest update.
-            git commit -m "Update deployment image to version ${BUILD_NUMBER}"
+                # Push changes to GitHub
+                git push https://${GITHUB_TOKEN}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME} HEAD:main
 
-            // Push the updated deployment manifest to GitHub main branch.
-            git push https://${GITHUB_TOKEN}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME} HEAD:main
           '''
         }
       }

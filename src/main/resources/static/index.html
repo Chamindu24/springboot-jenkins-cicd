@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jenkins CI/CD Pipeline</title>
+<style>
+:root { color-scheme: light; --ink: #17191c; --muted: #5c626b; --line: #d9dce0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: #fff; color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 40px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 20px; font-weight: 600; }
+header p { margin-top: 4px; color: var(--muted); font-size: 14px; }
+header a { color: var(--ink); font-size: 14px; white-space: nowrap; text-underline-offset: 3px; }
+main { flex: 1; display: grid; grid-template-columns: 4fr 2fr; align-content: center; width: min(1280px, 100% - 64px); margin-inline: auto; padding-block: 40px; }
+h2 { font-size: 15px; font-weight: 600; text-align: center; padding-bottom: 12px; margin: 0 12px 48px; border-bottom: 2px solid var(--ink); }
+ol { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+li { position: relative; text-align: center; padding-inline: 8px; }
+li img { display: block; width: clamp(64px, 7.5vw, 96px); height: clamp(64px, 7.5vw, 96px); margin: 0 auto 24px; }
+h3 { font-size: 17px; font-weight: 600; }
+li p { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+/* arrow between neighbouring logos */
+section:last-child li::before, li:not(:last-child)::after { content: "→"; position: absolute; top: clamp(20px, calc(3.75vw - 12px), 36px); color: #8b919a; font-size: 20px; line-height: 24px; }
+li:not(:last-child)::after { right: -10px; }
+section:last-child li::before { content: none; }
+section:last-child li:first-child::before { content: "→"; left: -10px; }
+@media (max-width: 900px) {
+  header { padding: 16px; }
+  main { grid-template-columns: 1fr; gap: 40px; width: calc(100% - 32px); padding-block: 24px; }
+  h2 { text-align: left; margin: 0 0 8px; }
+  ol { grid-auto-flow: row; }
+  li { display: grid; grid-template-columns: 64px 1fr; column-gap: 20px; align-content: center; text-align: left; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  li img { grid-row: span 2; margin: 0; width: 64px; height: 64px; }
+  li::before, li::after { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>CI/CD pipeline</h1><p>Spring Boot application delivered to Kubernetes</p></div>
+  <a href="/health">Application health</a>
+</header>
+<main>
+  <section><h2>Continuous integration</h2><ol><li><img src="https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/spring/spring-original.svg" alt="" width="96" height="96"><h3>Spring Boot</h3><p>Application source</p></li><li><img src="https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/jenkins/jenkins-original.svg" alt="" width="96" height="96"><h3>Jenkins</h3><p>Runs the pipeline</p></li><li><img src="https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/maven/maven-original.svg" alt="" width="96" height="96"><h3>Maven</h3><p>Build and test</p></li><li><img src="https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/sonarqube/sonarqube-original.svg" alt="" width="96" height="96"><h3>SonarQube</h3><p>Code analysis</p></li></ol></section>
+  <section><h2>Continuous delivery</h2><ol><li><img src="https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/helm/helm-original.svg" alt="" width="96" height="96"><h3>Helm</h3><p>Kubernetes chart</p></li><li><img src="https://cdn.jsdelivr.net/npm/devicon@2.16.0/icons/argocd/argocd-original.svg" alt="" width="96" height="96"><h3>Argo CD</h3><p>GitOps sync to cluster</p></li></ol></section>
+</main>
+</body>
+</html>

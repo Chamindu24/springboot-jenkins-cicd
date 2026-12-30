@@ -1,0 +1,33 @@
+# Kubernetes API version used for creating this resource
+apiVersion: v1
+
+# Defines this resource as a Kubernetes Service
+kind: Service
+
+# Metadata contains identifying information about the Service
+metadata:
+  # Name of the Service
+  name: spring-boot-app-service
+
+spec:
+  # Exposes the Service through a port on each Kubernetes Node
+  type: NodePort
+
+  # Defines the ports used by the Service
+  ports:
+    # Name of this port configuration
+    - name: http
+
+      # Port exposed internally by the Kubernetes Service
+      port: 80
+
+      # Port where the Spring Boot application listens inside the Pod
+      targetPort: 8080
+
+      # Network protocol used for communication
+      protocol: TCP
+
+  # Selects the Pods that this Service should route traffic to
+  selector:
+    # Matches Pods with the label app=spring-boot-app
+    app: spring-boot-app

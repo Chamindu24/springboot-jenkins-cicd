@@ -5,7 +5,7 @@ pipeline {
   agent {
     docker {
       // Custom Docker image containing Maven and Docker tools.
-      image 'chamindu24/maven-chamindu-docker-agent:v1'
+      image 'abhishekf5/maven-abhishek-docker-agent:v1'
 
       // Run as root and mount the host Docker socket.
       // This allows the Jenkins agent container to communicate
@@ -79,7 +79,7 @@ pipeline {
 
           // Execute SonarQube analysis using the Maven plugin.
           // The authentication token is passed as an environment variable.
-          sh 'cd springboot-jenkins-cicd && mvn sonar:sonar -Dsonar.login=$SONAR_AUTH_TOKEN -Dsonar.host.url=${SONAR_URL}'
+          sh 'mvn sonar:sonar -Dsonar.login=$SONAR_AUTH_TOKEN -Dsonar.host.url=${SONAR_URL}'
         }
       }
     }
@@ -104,7 +104,7 @@ pipeline {
 
           // Build the Docker image using the Dockerfile.
           // The image receives the name and tag defined above.
-          sh 'cd springboot-jenkins-cicd && docker build -t ${DOCKER_IMAGE} .'
+          sh 'docker build -t ${DOCKER_IMAGE} .'
 
           // Create a Jenkins Docker image object for the built image.
           def dockerImage = docker.image("${DOCKER_IMAGE}")
@@ -149,10 +149,10 @@ pipeline {
 
             // Replace the placeholder image tag in the Kubernetes
             // deployment YAML with the current Jenkins build number.
-            sed -i "s/replaceImageTag/${BUILD_NUMBER}/g" springboot-jenkins-cicd/spring-boot-app-manifests/deployment.yml
+            sed -i "s/replaceImageTag/${BUILD_NUMBER}/g" spring-boot-app-manifests/deployment.yml
 
             // Stage the updated Kubernetes deployment file.
-            git add springboot-jenkins-cicd/spring-boot-app-manifests/deployment.yml
+            git add spring-boot-app-manifests/deployment.yml
 
             // Commit the deployment manifest update.
             git commit -m "Update deployment image to version ${BUILD_NUMBER}"

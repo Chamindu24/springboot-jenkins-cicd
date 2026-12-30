@@ -1,0 +1,46 @@
+# Kubernetes API version used for Deployment resources
+apiVersion: apps/v1
+
+# Defines this resource as a Deployment
+kind: Deployment
+
+# Metadata contains identifying information about the Deployment
+metadata:
+  # Name of the Deployment
+  name: spring-boot-app
+
+  # Labels used to identify and organize this Deployment
+  labels:
+    app: spring-boot-app
+
+spec:
+  # Number of application Pod replicas Kubernetes should maintain
+  replicas: 2
+
+  # Defines which Pods this Deployment manages
+  selector:
+    matchLabels:
+      # Selects Pods with the label app=spring-boot-app
+      app: spring-boot-app
+
+  # Template used to create new Pods
+  template:
+    metadata:
+      # Labels assigned to every Pod created by this Deployment
+      labels:
+        app: spring-boot-app
+
+    spec:
+      # Defines the containers that will run inside each Pod
+      containers:
+        # Container configuration
+        - name: spring-boot-app
+
+          # Docker image used to create the application container
+          # Jenkins replaces replaceImageTag with the build number
+          image: chamindu24/ultimate-cicd:replaceImageTag
+
+          # Ports exposed by the container
+          ports:
+            # Spring Boot application listens on port 8080
+            - containerPort: 8080

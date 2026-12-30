@@ -116,46 +116,37 @@ pipeline {
     // ---------------------------------------------
     // STAGE 6: UPDATE DEPLOYMENT FILE
     // ---------------------------------------------
+
     stage('Update Deployment File') {
+        steps {
+            withCredentials([string(
+                credentialsId: 'github',
+                variable: 'GITHUB_TOKEN'
+            )]) {
+                sh '''
+                    set -e
 
-      environment {
+                    git config user.email "166353817+Chamindu24@users.noreply.github.com"
+                    git config user.name "Chamindu24"
 
-        // Your GitHub repository name.
-        GIT_REPO_NAME = "springboot-jenkins-cicd"
+                    # Update the image tag to the current build number
+                    sed -i "s|image: chamindu24/ultimate-cicd:.*|image: chamindu24/ultimate-cicd:${BUILD_NUMBER}|" spring-boot-app-manifests/deployment.yml
 
-        // Your GitHub username.
-        GIT_USER_NAME = "Chamindu24"
-      }
+                    # Stage the manifest
+                    git add spring-boot-app-manifests/deployment.yml
 
-      steps {
+                    # Commit only when changes exist
+                    if ! git diff --cached --quiet; then
+                        git commit -m "Update deployment image to version ${BUILD_NUMBER}"
 
-        // Retrieve GitHub Personal Access Token from Jenkins Credentials.
-        withCredentials([
-          string(credentialsId: 'github', variable: 'GITHUB_TOKEN')
-        ]) {
-
-          // Execute Git commands inside the Jenkins workspace.
-          sh '''
-                # Verify Git repository
-                git status
-
-                # Configure Git author information
-                git config user.email "166353817+Chamindu24@users.noreply.github.com"
-                git config user.name "Chamindu24"
-
-                # Update the Kubernetes deployment image tag
-                sed -i "s/replaceImageTag/${BUILD_NUMBER}/g" spring-boot-app-manifests/deployment.yml
-
-                # Commit the updated deployment file
-                git add spring-boot-app-manifests/deployment.yml
-                git commit -m "Update deployment image to version ${BUILD_NUMBER}"
-
-                # Push changes to GitHub
-                git push https://${GITHUB_TOKEN}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME} HEAD:main
-
-          '''
+                        git push https://${GITHUB_TOKEN}@github.com/${GIT_USER_NAME}/${GIT_REPO_NAME} HEAD:main
+                    else
+                        echo "No changes to commit."
+                    fi
+                '''
+            }
         }
-      }
     }
+
   }
 }

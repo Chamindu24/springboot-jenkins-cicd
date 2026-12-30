@@ -21,10 +21,10 @@ pipeline {
     // ---------------------------------------------
     stage('Checkout') {
         steps {
-            git branch: 'main',
-                url: 'https://github.com/Chamindu24/springboot-jenkins-cicd'
-
-            sh 'git status'
+            sh '''
+                git config --global --add safe.directory "$WORKSPACE"
+                git status
+            '''
         }
     }
 
